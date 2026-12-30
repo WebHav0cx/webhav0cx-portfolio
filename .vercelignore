@@ -1,0 +1,46 @@
+# Source deployments reinstall dependencies and regenerate build output.
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.git/
+
+# Configure production environment variables in Vercel.
+.env*
+.vercel/
+
+# Development verification and local screenshot capture tooling
+tests/
+checks/
+scripts/
+playwright.config.ts
+playwright-report/
+test-results/
+playwright/.cache/
+coverage/
+.cache/
+.turbo/
+
+# Workspace tooling, editor files and logs
+.fetch-client/
+.agents/
+.codex/
+.aws/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Documentation and local capture provenance
+/README.md
+/AGENTS.md
+/public/**/README.md
+/public/images/previews/manifest.json
+
+# Retired artwork; project previews remain included.
+/public/images/rick-avatar.jpg
+/public/images/effects/

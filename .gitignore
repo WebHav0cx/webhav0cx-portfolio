@@ -1,0 +1,36 @@
+# Dependencies and generated builds
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local environment and deployment settings
+.env*
+.vercel/
+
+# Generated test reports and caches
+test-results/
+playwright-report/
+playwright/.cache/
+coverage/
+.cache/
+.turbo/
+
+# Local test configuration (excluded at the owner's request)
+playwright.config.ts
+
+# Workspace tooling and editor settings
+.fetch-client/
+.agents/
+.codex/
+.aws/
+.vscode/
+.idea/
+
+# Logs and operating system files
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

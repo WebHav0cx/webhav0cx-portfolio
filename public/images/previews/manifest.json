@@ -1,0 +1,18 @@
+{
+  "nexus": {
+    "url": "https://nexus-school-mangement-system.vercel.app/",
+    "revision": "1",
+    "capturedAt": "2026-12-30T00:36:16.167Z",
+    "width": 1440,
+    "height": 960,
+    "title": "Nexus School Management"
+  },
+  "medatlas": {
+    "url": "https://medatlas-theta.vercel.app/",
+    "revision": "1",
+    "capturedAt": "2026-12-30T00:36:25.832Z",
+    "width": 1440,
+    "height": 960,
+    "title": "MedAtlas - Healthcare Identity & Discovery Network"
+  }
+}
