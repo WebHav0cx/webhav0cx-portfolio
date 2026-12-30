@@ -116,20 +116,90 @@ test("mobile menu supports keyboard focus, Escape and anchor navigation", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Open navigation" });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("button", { name: "Close navigation" }),
+  ).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    dialog.getByRole("link", { name: "Contact", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(
     page.getByRole("button", { name: "Close navigation" }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
   await dialog.getByRole("link", { name: "Projects", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(page).toHaveURL(/#projects$/);
+  await trigger.click();
+  await page.getByRole("button", { name: "Close navigation" }).click();
+  await expect(dialog).not.toBeVisible();
+  await trigger.click();
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 844, height: 390 },
+  ]) {
+    test(`mobile side drawer: ${viewport.width}px / ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/projects/nexus");
+      const trigger = page.getByRole("button", { name: "Open navigation" });
+      await trigger.click();
+      const drawer = page.getByRole("dialog", { name: "Navigation menu" });
+      await expect(drawer).toBeVisible();
+      const bounds = (await drawer.boundingBox())!;
+      expect(bounds.y).toBe(0);
+      expect(bounds.height).toBe(viewport.height);
+      expect(bounds.x + bounds.width).toBeCloseTo(viewport.width, 0);
+      expect(bounds.x).toBeGreaterThanOrEqual(24);
+      expect(
+        await drawer.evaluate(
+          (element) => element.scrollWidth <= element.clientWidth,
+        ),
+      ).toBe(true);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await expect(
+        drawer.getByRole("link", { name: "Projects", exact: true }),
+      ).toHaveAttribute("aria-current", "location");
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      expect(results.violations).toEqual([]);
+      await drawer
+        .getByRole("link", { name: "Contact", exact: true })
+        .scrollIntoViewIfNeeded();
+      await expect(
+        drawer.getByRole("link", { name: "Contact", exact: true }),
+      ).toBeInViewport();
+      await page.mouse.click(8, viewport.height / 2);
+      await expect(drawer).not.toBeVisible();
+      await expect(trigger).toBeFocused();
+    });
+  }
+}
 
 test("reduced motion disables the signature animation and navigation remains usable", async ({
   page,
